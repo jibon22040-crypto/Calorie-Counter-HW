@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pulse | Dashboard</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-dark: #0f172a;
+            --sidebar-bg: #1e293b;
+            --accent-blue: #38bdf8;
+            --accent-green: #22c55e;
+            --accent-orange: #f59e0b;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --card-bg: rgba(30, 41, 59, 0.7);
+        }
+
+        * {
+            margin: 0; padding: 0; box-sizing: border-box;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Sidebar Navigation */
+        nav {
+            width: 260px;
+            background: var(--sidebar-bg);
+            padding: 2rem;
+            display: flex;
+            flex-direction: column;
+            border-right: 1px solid rgba(255,255,255,0.05);
+        }
+
+        .logo { font-size: 1.5rem; font-weight: 700; color: var(--accent-blue); margin-bottom: 3rem; }
+        
+        .nav-links { list-style: none; flex-grow: 1; }
+        .nav-links a {
+            text-decoration: none;
+            color: var(--text-muted);
+            display: block;
+            padding: 12px 15px;
+            border-radius: 8px;
+            margin-bottom: 8px;
+            transition: 0.3s;
+        }
+        .nav-links a:hover, .nav-links a.active {
+            background: rgba(56, 189, 248, 0.1);
+            color: var(--accent-blue);
+        }
+
+        /* Main Content */
+        main {
+            flex-grow: 1;
+            padding: 2rem 3rem;
+            overflow-y: auto;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+
+        /* Metrics Grid */
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 3rem;
+        }
+
+        .metric-card {
+            background: var(--card-bg);
+            border: 1px solid rgba(255,255,255,0.05);
+            padding: 1.5rem;
+            border-radius: 16px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .metric-card h3 { color: var(--text-muted); font-size: 0.85rem; text-transform: uppercase; letter-spacing: 1px; }
+        .metric-card .value { font-size: 2rem; font-weight: 700; margin: 10px 0; }
+        .metric-card .status { font-size: 0.8rem; font-weight: 600; padding: 4px 8px; border-radius: 20px; }
+
+        .required .status { background: rgba(56, 189, 248, 0.1); color: var(--accent-blue); }
+        .consumed .status { background: rgba(34, 197, 94, 0.1); color: var(--accent-green); }
+        .remaining .status { background: rgba(245, 158, 11, 0.1); color: var(--accent-orange); }
+
+        /* Table Design */
+        .table-container {
+            background: var(--card-bg);
+            border-radius: 16px;
+            padding: 1.5rem;
+            border: 1px solid rgba(255,255,255,0.05);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+        }
+
+        th { color: var(--text-muted); font-size: 0.85rem; padding: 15px; border-bottom: 1px solid rgba(255,255,255,0.05); }
+        td { padding: 15px; border-bottom: 1px solid rgba(255,255,255,0.05); font-size: 0.95rem; }
+
+        .delete-btn {
+            background: transparent;
+            color: #ef4444;
+            border: 1px solid #ef4444;
+            padding: 5px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        .delete-btn:hover { background: #ef4444; color: white; }
+
+        .btn-primary {
+            background: var(--accent-blue);
+            color: var(--bg-dark);
+            padding: 10px 20px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: 0.3s;
+        }
+        .btn-primary:hover { opacity: 0.9; transform: translateY(-2px); }
+
+    </style>
+</head>
+<body>
+
+    <nav>
+        <div class="logo">PULSE.</div>
+        <ul class="nav-links">
+            <li><a href="#" class="active">Dashboard</a></li>
+            <li><a href="/profile/">Update Profile</a></li>
+        </ul>
+        <a href="/logout/" style="color: #ef4444; text-decoration: none; font-size: 0.9rem;">Sign Out</a>
+    </nav>
+
+    <main>
+        <header>
+            <div>
+                <h1>Welcome back, {{ user.username }}</h1>
+                <p style="color: var(--text-muted);">Goal: {{ goal }}</p>
+            </div>
+            <a href="/add/" class="btn-primary">+ Log Food</a>
+        </header>
+
+        <div class="metrics-grid">
+            <div class="metric-card required">
+                <h3>Required (BMR)</h3>
+                <div class="value">{{ bmr }}</div>
+                <span class="status">Daily Target</span>
+            </div>
+            <div class="metric-card consumed">
+                <h3>Total Consumed</h3>
+                <div class="value">{{ total_calories }}</div>
+                <span class="status">Kcal Recorded</span>
+            </div>
+            <div class="metric-card remaining">
+                <h3>Energy Remaining</h3>
+                <div class="value">{{ remaining }}</div>
+                <span class="status">Left to Eat</span>
+            </div>
+        </div>
+
+        <div class="table-container">
+            <h2 style="margin-bottom: 1.5rem; font-size: 1.2rem;">Recent Food Entries</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>FOOD ITEM</th>
+                        <th>CALORIES</th>
+                        <th>DATE</th>
+                        <th style="text-align: right;">ACTIONS</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for c in calories %}
+                    <tr>
+                        <td style="font-weight: 600;">{{ c.item_name }}</td>
+                        <td><span style="color: var(--accent-green);">+{{ c.calories }}</span> kcal</td>
+                        <td style="color: var(--text-muted);">{{ c.date }}</td>
+                        <td style="text-align: right;">
+                            <form action="{% url 'delete_calorie' c.id %}" method="POST" style="display:inline;">
+                                {% csrf_token %}
+                                <button class="delete-btn" onclick="return confirm('Remove entry?')">Delete</button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="4" style="text-align: center; color: var(--text-muted); padding: 40px;">No entries recorded today.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </main>
+
+</body>
+</html>
